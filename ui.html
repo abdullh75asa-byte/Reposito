@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="ui.css">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- إشعارات سريعة (فوق يمين) -->
+    <div id="alert-wrapper"></div>
+
+    <!-- مؤشرات حالة اللاعب داخل الفعالية (Muted / Frozen / Combat locked) -->
+    <div id="status-badges" class="hidden">
+        <span id="badge-host" class="status-badge host hidden">HOST · CAN'T FIGHT</span>
+        <span id="badge-muted" class="status-badge hidden">MUTED</span>
+        <span id="badge-frozen" class="status-badge hidden">FROZEN</span>
+        <span id="badge-locked" class="status-badge hidden">COMBAT LOCKED</span>
+    </div>
+
+    <!-- ===================== LOBBY EVENTS ===================== -->
+    <div id="lobby" class="hidden lobby animate-fade">
+        <header class="lobby-top">
+            <div>
+                <div class="crumb">BATTLE ROYALE · DEATHMATCH · BACK TO BACK</div>
+                <h1>« LOBBY EVENTS »</h1>
+            </div>
+            <div class="top-right">
+                <div class="conn">
+                    <span class="conn-dot"></span>
+                    <div>
+                        <div class="conn-title">ADMIN CONNECTED</div>
+                        <div class="conn-sub" id="online-count">0 players online</div>
+                    </div>
+                </div>
+                <button class="close-x" id="btn-close" title="Close (Esc)">✕</button>
+            </div>
+        </header>
+
+        <div class="mode-tabs">
+            <button type="button" class="mode-tab active" data-mode="battle">Battle Royale</button>
+            <button type="button" class="mode-tab" data-mode="deathmatch">Deathmatch</button>
+            <button type="button" class="mode-tab" data-mode="b2b">Back to Back</button>
+        </div>
+
+        <div class="lobby-grid">
+            <!-- ================= العمود الأيسر ================= -->
+            <div class="col">
+                <section class="card">
+                    <div class="card-head">
+                        <span class="num">01</span>
+                        <div>
+                            <div class="card-title">CREATE EVENT</div>
+                            <div class="card-sub">Captures your current position as the event spawn.</div>
+                        </div>
+                    </div>
+                    <div class="divider"></div>
+
+                    <label class="field-label">EVENT NAME</label>
+                    <input type="text" id="event-name" class="field" maxlength="40" placeholder="Friday Battle Royale">
+
+                    <div id="b2b-wrap" class="hidden">
+                        <label class="field-label">PRE-PICK FIGHTERS (OPTIONAL)</label>
+                        <div class="b2b-ids">
+                            <input type="number" id="b2b-p1" class="field" min="1" placeholder="Player 1 ID (optional)">
+                            <input type="number" id="b2b-p2" class="field" min="1" placeholder="Player 2 ID (optional)">
+                        </div>
+                        <div class="rule-text" id="b2b-hint"></div>
+                        <div class="toggle-row" id="b2b-open-row">
+                            <span class="switch" id="b2b-open-switch"><span class="knob"></span></span>
+                            <div>
+                                <div class="toggle-title">OPEN TO EVERYONE</div>
+                                <div class="toggle-sub" id="b2b-open-sub"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="max-wrap">
+                        <label class="field-label">PLAYER CAPACITY</label>
+                        <input type="number" id="event-max" class="field short" min="2" max="200" value="32">
+                    </div>
+
+                    <div id="fightin-wrap">
+                        <label class="field-label">FIGHT IN (SECONDS)</label>
+                        <input type="number" id="event-fightin" class="field short" min="0" max="600" value="30">
+                    </div>
+
+                    <div class="toggle-row" id="host-plays-row">
+                        <span class="switch" id="host-plays-switch"><span class="knob"></span></span>
+                        <div>
+                            <div class="toggle-title">HOST PLAYS</div>
+                            <div class="toggle-sub" id="host-plays-sub">Off: you organize without fighting or being hurt.</div>
+                        </div>
+                    </div>
+
+                    <div id="duration-wrap" class="hidden">
+                        <label class="field-label">DURATION (MINUTES)</label>
+                        <input type="number" id="event-duration" class="field short" min="1" max="180" value="10">
+                    </div>
+
+                    <div id="killlimit-wrap" class="hidden">
+                        <label class="field-label">KILL LIMIT (0 = OFF, ENDS BY TIME ONLY)</label>
+                        <input type="number" id="event-killlimit" class="field short" min="0" max="200" value="0">
+                    </div>
+
+                    <div class="rule-text" id="rule-text">Last player standing wins. Death removes the player.</div>
+
+                    <label class="field-label">PRIZE [OPTIONAL]</label>
+                    <input type="number" id="event-prize" class="field" min="0" placeholder="0">
+                    <div class="rule-text" id="budget-text">$0 left in the budget · $0 max per event</div>
+
+                    <button type="button" id="btn-setup" class="btn-main">Set up Battle Royale</button>
+                </section>
+
+                <section class="card" id="zone-card">
+                    <div class="card-head">
+                        <span class="num">02</span>
+                        <div>
+                            <div class="card-title">ZONE</div>
+                            <div class="card-sub">Play area around your position. Players outside it take damage. Radius 0 = no limit.</div>
+                        </div>
+                    </div>
+                    <div class="divider"></div>
+
+                    <label class="field-label">RADIUS (M)</label>
+                    <input type="number" id="zone-radius" class="field short" min="0" max="2000" value="150">
+
+                    <div id="zone-shrink" class="zone-shrink">
+                        <div>
+                            <label class="field-label">FINAL RADIUS (M)</label>
+                            <input type="number" id="zone-final" class="field" min="0" max="2000" value="40">
+                        </div>
+                        <div>
+                            <label class="field-label">SHRINK TIME (S)</label>
+                            <input type="number" id="zone-time" class="field" min="0" max="3600" value="120">
+                        </div>
+                    </div>
+                    <div class="rule-text" id="zone-hint">The zone shrinks from the radius to the final radius after combat starts. Shrink time 0 = fixed zone.</div>
+                </section>
+            </div>
+
+            <!-- ================= العمود الأيمن ================= -->
+            <div class="col">
+                <section class="card status-card">
+                    <div class="status-top">
+                        <span class="mono-label">LOBBY EVENT</span>
+                        <span class="state-badge" id="state-badge">Idle</span>
+                    </div>
+                    <div class="status-title" id="status-title">NO EVENT ACTIVE</div>
+                    <p class="status-desc" id="status-desc">Pick a mode, stand where the event should spawn, and press Set up event. Everyone online receives an invitation and combat stays locked until you start.</p>
+
+                    <div id="status-live" class="hidden">
+                        <div class="chips">
+                            <div class="chip"><small>PLAYERS</small><b id="chip-players">0/0</b></div>
+                            <div class="chip"><small>MODE</small><b id="chip-mode">-</b></div>
+                            <div class="chip"><small>PRIZE</small><b id="chip-prize">-</b></div>
+                        </div>
+                        <div class="status-actions">
+                            <button type="button" id="btn-start" class="btn-main">Start event</button>
+                            <button type="button" id="btn-end" class="btn-danger-outline">End event</button>
+                        </div>
+                        <div id="b2b-start-row" class="b2b-start hidden">
+                            <button type="button" class="btn-main" data-b2bstart="MT">MT</button>
+                            <button type="button" class="btn-main" data-b2bstart="OL">OL</button>
+                        </div>
+                        <div class="rule-text" id="b2b-start-hint" style="margin:6px 0 10px"></div>
+                        <div id="b2b-replace" class="b2b-replace hidden">
+                            <div class="rule-text" id="b2b-replace-label"></div>
+                            <div class="host-add">
+                                <input type="number" id="b2b-replace-id" class="field" min="1" placeholder="New player ID">
+                                <button type="button" id="b2b-replace-ok" class="btn-teal-sm">Replace</button>
+                                <button type="button" id="b2b-replace-cancel" class="btn-ghost-sm">Cancel</button>
+                            </div>
+                        </div>
+                        <div id="fire-bulk" class="fire-bulk hidden">
+                            <button type="button" class="btn-ghost-sm" data-fireall="1">Allow all to fire</button>
+                            <button type="button" class="btn-ghost-sm" data-fireall="0">Block all</button>
+                        </div>
+                        <div class="mini-list custom-scroll" id="player-list"></div>
+                    </div>
+                </section>
+
+                <div class="tiles">
+                    <button type="button" class="tile disabled" id="tile-mute">
+                        <svg viewBox="0 0 24 24" class="ico"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3z"/><path d="M19 11a7 7 0 0 1-14 0M12 18v3"/></svg>
+                        <span class="tile-title" id="tile-mute-title">MUTE ALL</span>
+                        <span class="tile-sub" id="tile-mute-sub">Set up an event first</span>
+                    </button>
+                    <button type="button" class="tile disabled" id="tile-freeze">
+                        <svg viewBox="0 0 24 24" class="ico"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/></svg>
+                        <span class="tile-title" id="tile-freeze-title">FREEZE ALL</span>
+                        <span class="tile-sub" id="tile-freeze-sub">Set up an event first</span>
+                    </button>
+                    <button type="button" class="tile disabled" id="tile-bring">
+                        <svg viewBox="0 0 24 24" class="ico"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+                        <span class="tile-title">BRING ALL</span>
+                        <span class="tile-sub" id="tile-bring-sub">Set up an event first</span>
+                    </button>
+                </div>
+
+                <section class="card">
+                    <div class="card-head">
+                        <span class="num">03</span>
+                        <div>
+                            <div class="card-title">HOSTS</div>
+                            <div class="card-sub" id="hosts-sub">0 of 6 co-hosts picked · they join as organizers the moment you set up the event.</div>
+                        </div>
+                    </div>
+
+                    <div id="hosts-list"></div>
+
+                    <div class="host-add">
+                        <input type="number" id="host-id" class="field" min="1" placeholder="Player ID">
+                        <button type="button" id="btn-host-add" class="btn-teal-sm">Add</button>
+                        <button type="button" id="btn-host-nearby" class="btn-ghost-sm">Nearby</button>
+                    </div>
+                    <div id="nearby-list" class="nearby hidden"></div>
+                </section>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================== Events Manager (/events manager) ===================== -->
+    <div id="players-container" class="hidden panel animate-fade">
+        <div class="panel-head">
+            <h2>EVENTS MANAGER</h2>
+            <button class="close-x" id="btn-close-players-x">✕</button>
+        </div>
+        <input type="text" id="players-search" class="field" placeholder="بحث بالاسم أو الـ ID...">
+        <div class="mini-list tall custom-scroll" id="players-list"></div>
+        <div class="panel-foot">
+            <button id="btn-refresh-players" class="btn-ghost-sm wide">تحديث القائمة 🔄</button>
+        </div>
+    </div>
+
+    <!-- إشعار الدعوة للفعالية -->
+    <div id="notification-container" class="hidden notification-card animate-slide">
+        <div class="noti-header">
+            <span class="pulse-dot"></span>
+            <span class="noti-title" id="display-title">NEW EVENT AVAILABLE</span>
+        </div>
+        <div class="noti-body">
+            <h2 id="display-name">اسم الفعالية</h2>
+        </div>
+        <div class="noti-footer">
+            <button class="btn-accept">قبول الفعالية <span>F5</span></button>
+            <button class="btn-reject">رفض <span>F6</span></button>
+        </div>
+    </div>
+
+    <!-- عدّاد بدء القتال -->
+    <!-- عاصفة الزون (أزرق) -->
+    <div id="storm-overlay" class="hidden"></div>
+
+    <!-- ===================== DEATHMATCH HUD ===================== -->
+    <div id="dm-hud" class="hidden">
+        <div class="dm-head">
+            <span class="dm-title" id="dm-title">DEATHMATCH</span>
+            <span class="dm-sep"></span>
+            <span class="dm-timer" id="dm-timer">00:00</span>
+            <span class="dm-live" id="dm-live">LIVE</span>
+            <span class="dm-bar"><i id="dm-bar-fill"></i></span>
+        </div>
+        <div class="dm-tiles">
+            <div class="dm-tile"><b id="dm-players">0</b><small id="dm-players-lbl">PLAYERS</small></div>
+            <div class="dm-tile"><b id="dm-kills">0</b><small>KILLS</small></div>
+        </div>
+        <div class="dm-zone" id="dm-zone"><small>SAFE ZONE</small><b id="dm-zone-m">--</b></div>
+    </div>
+
+    <!-- كيل فيد + المتصدرين (فوق يمين) -->
+    <div id="dm-right" class="hidden">
+        <div id="killfeed"></div>
+        <div id="leaders" class="hidden">
+            <div class="ld-head"><span>LEADERS</span><span>KILLS</span></div>
+            <div id="ld-rows"></div>
+        </div>
+    </div>
+
+    <!-- شاشة نهاية الوقت -->
+    <div id="dm-end" class="hidden">
+        <div class="end-title">TIME'S UP</div>
+        <div class="end-winner" id="end-winner"></div>
+        <div id="end-rows"></div>
+    </div>
+
+    <!-- شاشة النتائج النهائية (كل اللاعبين) -->
+    <div id="results" class="hidden">
+        <div class="rs-card">
+            <div class="rs-mode" id="rs-mode">BATTLE ROYALE</div>
+            <div class="rs-title" id="rs-title"></div>
+            <div class="rs-sub" id="rs-sub"></div>
+            <div class="rs-table">
+                <div class="rs-row rs-head"><span class="c-rk">#</span><span class="c-nm">PLAYER</span><span class="c-kl">KILLS</span><span class="c-pl">PLACE</span></div>
+                <div id="rs-rows"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- نداءات باك تو باك G1 / G2 / G3 -->
+    <div id="b2b-overlay" class="hidden"><div class="b2b-call" id="b2b-call">G1</div></div>
+
+    <div id="fight-overlay" class="hidden">
+        <div class="fight-label" id="fight-label">FIGHT IN</div>
+        <div class="fight-number" id="fight-number">5</div>
+    </div>
+
+    <script src="ui.js"></script>
+</body>
+</html>
